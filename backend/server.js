@@ -7,6 +7,11 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || 'https://academycg.online').replace(/\/+$/, '');
+
+if (process.env.NODE_ENV === 'production' && !PUBLIC_BASE_URL.startsWith('https://')) {
+  console.warn('PUBLIC_BASE_URL should use https in production to avoid TLS warnings.');
+}
 
 // Middleware
 app.use(cors());
@@ -60,7 +65,7 @@ app.post('/api/create-payment', async (req, res) => {
       },
       confirmation: {
         type: 'redirect',
-        return_url: returnUrl || 'https://academycg.online/payment-success',
+        return_url: returnUrl || `${PUBLIC_BASE_URL}/payment-success`,
       },
       description: `Тестовая оплата подписки AcademyCG - ${plan}`,
       meta: {
